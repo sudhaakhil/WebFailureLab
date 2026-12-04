@@ -1,125 +1,179 @@
 # WebFailure Lab
 
-**An Interactive Web Reliability and Network Failure Simulation Platform**
-B.Tech CSE Web Technology capstone project.
+### An Interactive Web Reliability and Network Failure Simulation Platform
 
-WebFailure Lab lets you run controlled experiments that show how a website behaves when the network is slow, when the server returns HTTP errors, when requests time out, or when the device goes offline. Every simulation is a **real HTTP request** from the browser (`fetch`) to a **real Flask endpoint** that returns the real status code. Results are stored in **SQLite**, and the dashboard and analytics are computed from those stored results.
+## Overview
 
----
+WebFailure Lab is a full-stack web application designed to simulate network failures, HTTP errors, server delays and connectivity issues within a controlled environment.
+
+The platform helps developers and students understand how web applications behave under failure conditions, analyze request performance and explore effective recovery strategies.
 
 ## Features
 
-| Page | What it does |
+- **Dashboard:** Real-time simulation statistics and performance overview.
+- **Simulation Lab:** Simulates HTTP errors, slow connections, request timeouts and offline conditions.
+- **Request Inspector:** Displays HTTP requests, response headers, status codes and response times.
+- **Recovery Lab:** Demonstrates retry mechanisms and failure recovery.
+- **Performance Analytics:** Interactive charts for latency, success rates and failure distribution.
+- **AI Troubleshooter:** Gemini-powered error explanations, possible causes, recommended solutions and preventive measures.
+- **Automatic Fallback:** Provides built-in troubleshooting recommendations when the AI service is unavailable.
+- **Simulation History:** Stores and retrieves previous simulation results using SQLite.
+- **CSV Export:** Exports simulation results for further analysis.
+- **Learning Center:** Explains fundamental web technology and reliability concepts.
+- **Responsive Interface:** Minimalist design with dark and light modes.
+
+## Technology Stack
+
+| Technology | Purpose |
 |---|---|
-| Dashboard | Total / successful / failed simulations, average measured response time, success rate, recent activity, response-time chart and status distribution. All computed live from SQLite. |
-| Simulation Lab | 13 scenarios (200, slow, 400, 401, 403, 404, 429, 500, 503, 504, client timeout, offline, intermittent). You can configure the delay, timeout, request count, retries and automatic retry. |
-| Request Inspector | Method, URL, status, measured time, request and response headers, highlighted JSON body, timestamp, retry count, error details, and a copy button. |
-| Performance Analytics | Latency per scenario (avg/min/max), success vs failure, status distribution, request timeline, scenario comparison table. |
-| Recovery Lab | A naive client next to a resilient one, manual retry, exponential backoff, AbortController cancellation, and offline fallback from the cache. |
-| AI Troubleshooter | Built-in rule-based explanations for every supported error (no key needed). Optional Gemini integration runs on the server. |
-| History | Search, filter by status or scenario, view, delete, clear (with confirmation), CSV export, printable HTML report. |
-| Learning Center | 10 concise topics for the presentation and viva. |
+| HTML5 | Frontend structure |
+| CSS3 | Styling and responsive design |
+| JavaScript | Interactive functionality |
+| Python | Backend programming |
+| Flask | Web framework and REST APIs |
+| SQLite | Database management |
+| Chart.js | Data visualization |
+| Gemini API | AI-powered troubleshooting |
+| Pytest | Automated testing |
+| Service Workers | Offline support |
 
-Also included: a dark/light theme, a responsive mobile layout, a Service Worker offline shell, and a clear separation between *simulated offline* and *actual connectivity loss*.
+## Supported Failure Scenarios
 
----
+| HTTP Status | Scenario |
+|---|---|
+| 200 | Normal Connection |
+| 200 | Slow Network |
+| 400 | Bad Request |
+| 401 | Unauthorized |
+| 403 | Forbidden |
+| 404 | Not Found |
+| 429 | Too Many Requests |
+| 500 | Internal Server Error |
+| 503 | Service Unavailable |
+| 504 | Gateway Timeout |
 
-## Quick start (Windows)
+Additional scenarios include client-side timeouts, offline connectivity and intermittent failures.
 
-Requires **Python 3.9+** ([python.org](https://www.python.org/downloads/), tick *"Add Python to PATH"* during install).
+## System Architecture
 
-```powershell
+Browser → JavaScript Fetch API → Flask Backend → Failure Simulator → SQLite Database
+
+The Flask backend also connects to the optional Gemini API for intelligent troubleshooting.
+
+## Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/sudhaakhil/WebFailureLab.git
 cd WebFailureLab
+```
+
+### 2. Install dependencies
+
+```bash
 pip install -r requirements.txt
-python app.py
 ```
 
-Open **http://127.0.0.1:5000** in Chrome, Edge or Firefox.
+### 3. Configure environment variables (Optional)
 
-The SQLite database file `webfailurelab.db` is created automatically on first launch.
+Create a `.env` file using `.env.example` as a template.
 
-### Using a virtual environment (recommended)
-
-```powershell
-cd WebFailureLab
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python app.py
+```env
+GEMINI_API_KEY=your_api_key_here
+GEMINI_MODEL=gemini-flash-lite-latest
 ```
 
-If PowerShell blocks activation, run once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+Obtain a Gemini API key from Google AI Studio.
 
-### VS Code
+The application works without an API key using its built-in troubleshooting system.
 
-1. **File > Open Folder** and choose `WebFailureLab`.
-2. Install the **Python** extension (Microsoft) if prompted.
-3. `Ctrl+Shift+P` > **Python: Select Interpreter** > choose `.venv` (or your system Python).
-4. Open a terminal (`` Ctrl+` ``) and run `pip install -r requirements.txt`, then `python app.py`.
-5. `Ctrl+Click` the printed URL.
+### 4. Run the application
 
----
-
-## Optional: Gemini AI
-
-The app works fully **without** an API key; the troubleshooter then uses its built-in rules.
-
-To enable Gemini:
-
-```powershell
-copy .env.example .env
+```bash
+python -c "from dotenv import load_dotenv; load_dotenv('.env', override=True); import app; app.app.run(port=5002)"
 ```
 
-Edit `.env` and set `GEMINI_API_KEY=your_key`. Restart `python app.py`.
-The key is read only by the Flask server (`troubleshooter.py`) and is **never** sent to the browser. If the key is missing or the API call fails, the app automatically falls back to the built-in rules and says so on screen.
+Open the following URL in your browser:
 
-## Optional: offline charts
+http://127.0.0.1:5002
 
-Charts use Chart.js from the jsDelivr CDN, and the Service Worker caches it after the first online visit. To run charts with no internet at all, download `chart.umd.min.js` (Chart.js 4.4.1) into `static/js/vendor/`. The page tries that local file first. Without Chart.js, every page still works and the numbers stay visible in the tables and cards.
+## Project Structure
 
----
+```text
+WebFailureLab/
+├── app.py
+├── database.py
+├── simulator.py
+├── troubleshooter.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+├── static/
+├── templates/
+├── tests/
+└── docs/
+```
 
-## Running the tests
+## Testing
 
-```powershell
+Run the automated test suite using:
+
+```bash
 python -m pytest -v
 ```
 
-Last run: **56 passed** (see `docs/PROJECT_REPORT.md`, Testing section).
+### Previously Verified Test Results
+
+- Total tests: 56
+- Passed: 56
+- Failed: 0
+- Pass rate: 100%
+
+Testing covers HTTP responses, database persistence, input validation, analytics, API security checks, troubleshooting and failure recovery.
+
+Live Gemini integration was also successfully demonstrated separately. Automated tests should be rerun after subsequent code changes.
+
+## Security
+
+- API keys are stored in environment variables.
+- Database queries use parameterized statements.
+- Backend input validation is implemented.
+- Sensitive configuration files are excluded from version control.
+- Failure simulations operate within a controlled local environment.
+
+## Real-World Applications
+
+- Web application testing
+- Software reliability engineering
+- API debugging
+- Network failure analysis
+- Software quality assurance
+- Web technology education
+
+## Limitations
+
+- Network failures are simulated within the application rather than on external websites.
+- Live AI troubleshooting requires internet connectivity and an available Gemini API service.
+- SQLite is used for local data storage.
+
+## Future Enhancements
+
+- Cloud database integration
+- Cloud deployment
+- Advanced performance monitoring
+- Additional failure scenarios
+- Enhanced automated recovery mechanisms
+
+## Conclusion
+
+WebFailure Lab bridges the gap between theoretical web technology concepts and practical application reliability. It demonstrates how web applications can detect, analyze and recover from failures while maintaining functionality and improving user experience.
 
 ---
 
-## Project structure
+**Project Type:** Web Technology Compensatory Capstone
 
-```
-WebFailureLab/
-├── app.py               Flask app: routes, validation, JSON responses, CSV/HTML export
-├── database.py          SQLite schema, parameterized queries, stats & analytics aggregates
-├── simulator.py         Scenario definitions, bounded delays, flaky recovery endpoint
-├── troubleshooter.py    Rule-based knowledge base + optional Gemini call with fallback
-├── requirements.txt
-├── .env.example
-├── templates/index.html Single-page UI shell (8 pages)
-├── static/css/style.css Monochrome theme, dark/light, responsive
-├── static/js/app.js     Routing, theme, API helper, dashboard, history, troubleshooter
-├── static/js/simulator.js  Request engine (timeout, retry, backoff), Lab, Inspector, Recovery Lab
-├── static/js/analytics.js  Chart.js charts from stored data
-├── static/js/sw.js      Service Worker (served at /sw.js)
-├── tests/test_app.py    56 automated backend tests
-└── docs/                Report, architecture, API docs, viva questions, demo guide
-```
+**Developed by:** Sudha Akhil
 
-## Safety limits
-
-* Delay is limited to 10 s, a run to 20 requests and 5 retries, and the timeout to 0.5–15 s. These limits are enforced in both the browser and the server.
-* Requests only go to this app's own `/api/` endpoints. Nothing is sent to external websites, except the optional Gemini call, which runs on the server.
-* SQL is fully parameterized. Report HTML is auto-escaped. CSV export guards against spreadsheet formula injection.
-
-## Troubleshooting
-
-| Problem | Fix |
-|---|---|
-| `python` not recognised | Reinstall Python with "Add to PATH", or use `py app.py`. |
-| Port 5000 busy | Close the other app, or change `port=5000` at the bottom of `app.py`. |
-| Old UI after editing files | Hard refresh with `Ctrl+Shift+R`. The Service Worker is network-first, so a normal reload is usually enough. |
-| Charts show "Chart library could not be loaded" | No internet on first visit. See *Optional: offline charts*. |
+**Domain:** Full-Stack Web Development, API Testing and Software Reliability
