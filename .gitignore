@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+.pytest_cache/
+
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+*.db
+.venv/
+venv/
